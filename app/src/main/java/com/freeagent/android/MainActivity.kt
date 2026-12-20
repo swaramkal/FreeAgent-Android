@@ -18,54 +18,34 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
-                var overlayAllowed by remember { mutableStateOf(Settings.canDrawOverlays(this)) }
                 Scaffold { padding ->
                     Column(
                         modifier = Modifier.padding(padding).padding(24.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text("FreeAgent Android", style = MaterialTheme.typography.headlineMedium)
-                        Text("Stage 1 · Android shell and floating assistant")
-                        Text(
-                            "AI model: Qwen 2.5 1.5B Instruct (integration comes in Stage 2). " +
-                            "No API key is required for the local model."
-                        )
-                        Text(
-                            if (overlayAllowed) "Overlay permission: granted"
-                            else "Overlay permission: not granted"
-                        )
+                        Text("Stage 1.1 · Floating assistant interaction")
+                        Text("AI model: Qwen 2.5 1.5B Instruct. Local model integration is planned for Stage 2.")
+                        Text(if (Settings.canDrawOverlays(this@MainActivity))
+                            "Overlay permission: granted" else "Overlay permission: not granted")
                         Button(onClick = {
                             if (!Settings.canDrawOverlays(this@MainActivity)) {
-                                startActivity(
-                                    Intent(
-                                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                        Uri.parse("package:$packageName")
-                                    )
-                                )
+                                startActivity(Intent(
+                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:$packageName")
+                                ))
                             } else {
                                 startService(Intent(this@MainActivity, FloatingAssistantService::class.java))
                             }
-                        }) {
-                            Text(if (overlayAllowed) "Show floating assistant" else "Grant overlay permission")
-                        }
+                        }) { Text("Show floating assistant") }
                         OutlinedButton(onClick = {
                             stopService(Intent(this@MainActivity, FloatingAssistantService::class.java))
-                        }) {
-                            Text("Hide floating assistant")
-                        }
-                        Text(
-                            "The bubble is currently a UI placeholder. It does not inspect the screen " +
-                            "or perform actions. Accessibility automation will be added only with " +
-                            "explicit Android permission and user confirmation."
-                        )
+                        }) { Text("Hide floating assistant") }
+                        Text("Tap the FA bubble to open its placeholder panel. Drag it to move it.")
+                        Text("The panel is not connected to AI yet and cannot inspect or control other apps.")
                     }
                 }
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // The permission state is rechecked when the activity is recreated/resumed in later UI iterations.
     }
 }
